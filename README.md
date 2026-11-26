@@ -1,70 +1,112 @@
-# Getting Started with Create React App
+# Medidor de rendimiento académico
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Aplicación web para registrar y seguir el rendimiento académico de estudiantes, con paneles para administración, docentes y apoderados.
 
-## Available Scripts
+![Estado](https://img.shields.io/badge/estado-mantenimiento-yellow)
+![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
+![JavaScript](https://img.shields.io/badge/JavaScript-React%2019-61DAFB)
+![Vite](https://img.shields.io/badge/build-Vite%208-646CFF)
 
-In the project directory, you can run:
+## Estado del proyecto
 
-### `npm start`
+**Mantenimiento.** Proyecto académico funcional sin desarrollo activo. En la versión 0.2.0 se migró de Create React App (abandonado) a Vite y la configuración de Firebase pasó a variables de entorno. No hay despliegue público activo.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Características
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Inicio de sesión con Firebase Authentication, verificación de correo y recuperación de contraseña.
+- Tres roles con su propio panel: `administrador`, `docente` y `apoderado`; el administrador gestiona usuarios y sus roles.
+- Gestión de estudiantes y cursos; alta individual e importación de estudiantes desde CSV (con plantilla descargable).
+- Registro, edición y eliminación de calificaciones y observaciones por estudiante.
+- Gráficos de evolución y comparación con Chart.js.
+- Vista del apoderado con el progreso de sus hijos.
 
-### `npm test`
+## Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Componente | Versión |
+|---|---|
+| React / React DOM | 19.3.1 |
+| React Router | 7.18.7 |
+| Firebase (Auth, Firestore) | 12.19.0 |
+| Chart.js / react-chartjs-2 | 4.6.2 / 5.3.1 |
+| Vite / @vitejs/plugin-react | 8.4.0 / 6.3.0 |
+| Node.js | 20.19 o superior (probado con 22) |
 
-### `npm run build`
+## Requisitos
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- Node.js 20.19+ y npm.
+- Un proyecto de Firebase con Authentication (correo y contraseña) y Cloud Firestore.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Instalación
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm install
+cp .env.example .env.local
+```
 
-### `npm run eject`
+### Configurar Firebase
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+1. En la [consola de Firebase](https://console.firebase.google.com/), cree un proyecto (o use uno existente).
+2. Habilite **Authentication > Método de acceso > Correo electrónico/contraseña**.
+3. Cree una base de datos de **Cloud Firestore**.
+4. En **Configuración del proyecto > Tus apps**, registre una app web y copie los valores del objeto `firebaseConfig`.
+5. Complete `.env.local` con esos valores:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Variable | Campo de `firebaseConfig` |
+|---|---|
+| `VITE_FIREBASE_API_KEY` | `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_STORAGE_BUCKET` | `storageBucket` |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
+| `VITE_APP_DATA_ID` (opcional) | Prefijo de datos en Firestore; si se omite, se usa `appId` |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+`.env.local` está en `.gitignore`; no suba claves al repositorio.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Los datos se guardan bajo `artifacts/{VITE_APP_DATA_ID}/`: perfiles en `users/{uid}/profile/data` y estudiantes, cursos y registros en `public/data/`. Ajuste las reglas de seguridad de Firestore a estos caminos antes de publicar.
 
-## Learn More
+## Uso
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```bash
+npm run dev       # servidor de desarrollo en http://localhost:3000
+npm run build     # compilación de producción en build/
+npm run preview   # sirve la compilación localmente
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Despliegue opcional en Firebase Hosting (configurado en `firebase.json` con la carpeta `build/`):
 
-### Code Splitting
+```bash
+npx firebase-tools deploy --only hosting
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Estructura del proyecto
 
-### Analyzing the Bundle Size
+```
+index.html                 Punto de entrada de Vite
+vite.config.js
+src/
+  main.jsx                 Montaje de React
+  App.jsx                  Rutas por rol
+  pages/                   Login y paneles (administrador, docente, apoderado, gestión de estudiantes)
+  components/              admin, auth, charts, modals, student
+  hooks/                   useAuth, useStudents, useRecords, useParentData
+  services/                firebaseConfig (variables VITE_*), authService, firestoreService
+public/                    Íconos y manifest
+.env.example               Plantilla de variables de entorno
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Limitaciones conocidas
 
-### Making a Progressive Web App
+- No hay pruebas automatizadas: la prueba de ejemplo de Create React App se eliminó en la migración porque no correspondía a la aplicación.
+- `package.json` fuerza `@grpc/grpc-js` ^1.14.7 con `overrides` porque Firebase 12 arrastra una versión con avisos de seguridad (solo se usa en Node, no en el navegador).
+- El paquete principal pesa ~1 MB minificado (sin división de código).
+- No hay reglas de seguridad de Firestore versionadas en el repositorio.
+- Sin despliegue público activo (el sitio de Firebase Hosting devuelve 404).
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Autor
 
-### Advanced Configuration
+Marlon Torres Espinoza ([@mrln-trrs](https://github.com/mrln-trrs)).
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Licencia
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Distribuido bajo la licencia MIT. Consulte [LICENSE](LICENSE).
